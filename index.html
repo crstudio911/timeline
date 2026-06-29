@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timestamp Decoder</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Inter,Tahoma,sans-serif;
+}
+
+body{
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:#070b14;
+padding:20px;
+color:#fff;
+}
+
+.card{
+width:100%;
+max-width:480px;
+background:rgba(18,25,39,.95);
+border:1px solid rgba(255,255,255,.08);
+border-radius:24px;
+padding:25px;
+backdrop-filter:blur(20px);
+box-shadow:0 20px 60px rgba(0,0,0,.45);
+}
+
+h1{
+font-size:28px;
+text-align:center;
+margin-bottom:8px;
+}
+
+p{
+text-align:center;
+color:#94a3b8;
+margin-bottom:25px;
+font-size:15px;
+}
+
+.input{
+width:100%;
+height:56px;
+border:none;
+outline:none;
+border-radius:16px;
+padding:0 18px;
+font-size:17px;
+background:#0f172a;
+color:#fff;
+border:1px solid transparent;
+transition:.25s;
+}
+
+.input:focus{
+border-color:#3b82f6;
+box-shadow:0 0 0 4px rgba(59,130,246,.15);
+}
+
+button{
+width:100%;
+height:56px;
+margin-top:15px;
+border:none;
+border-radius:16px;
+font-size:17px;
+font-weight:bold;
+cursor:pointer;
+background:linear-gradient(135deg,#3b82f6,#2563eb);
+color:white;
+transition:.25s;
+}
+
+button:hover{
+transform:translateY(-2px);
+box-shadow:0 10px 30px rgba(37,99,235,.35);
+}
+
+.result{
+margin-top:22px;
+display:none;
+gap:12px;
+}
+
+.item{
+background:#0f172a;
+border-radius:16px;
+padding:16px;
+border:1px solid rgba(255,255,255,.05);
+}
+
+.label{
+color:#94a3b8;
+font-size:13px;
+margin-bottom:6px;
+}
+
+.value{
+font-size:18px;
+font-weight:600;
+word-break:break-word;
+}
+
+.error{
+background:#451a1a;
+border-color:#7f1d1d;
+color:#fecaca;
+}
+
+@media(max-width:480px){
+
+.card{
+padding:20px;
+border-radius:20px;
+}
+
+h1{
+font-size:24px;
+}
+
+.input,
+button{
+height:52px;
+font-size:16px;
+}
+
+.value{
+font-size:16px;
+}
+
+}
+</style>
+
+</head>
+<body>
+
+<div class="card">
+
+<h1>Timestamp Decoder</h1>
+
+<p>أدخل Unix Timestamp بالثواني أو بالمللي ثانية</p>
+
+<input
+id="ts"
+class="input"
+type="text"
+placeholder="ارقام فقط">
+
+<button onclick="decode()">تحليل</button>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+
+function decode(){
+
+let input=document.getElementById("ts").value.trim();
+let result=document.getElementById("result");
+
+result.style.display="grid";
+
+if(input===""||isNaN(input)){
+result.innerHTML=`<div class="item error">
+<div class="value">الرجاء إدخال Timestamp صحيح.</div>
+</div>`;
+return;
+}
+
+let timestamp=Number(input);
+
+if(timestamp<1000000000000){
+timestamp*=1000;
+}
+
+let date=new Date(timestamp);
+
+if(isNaN(date.getTime())){
+result.innerHTML=`<div class="item error">
+<div class="value">Timestamp غير صالح.</div>
+</div>`;
+return;
+}
+
+const days=[
+"الأحد",
+"الإثنين",
+"الثلاثاء",
+"الأربعاء",
+"الخميس",
+"الجمعة",
+"السبت"
+];
+
+const months=[
+"يناير",
+"فبراير",
+"مارس",
+"أبريل",
+"مايو",
+"يونيو",
+"يوليو",
+"أغسطس",
+"سبتمبر",
+"أكتوبر",
+"نوفمبر",
+"ديسمبر"
+];
+
+let time=date.toLocaleTimeString("en-US",{
+hour:"numeric",
+minute:"2-digit",
+second:"2-digit",
+hour12:true
+});
+
+result.innerHTML=`
+
+<div class="item">
+<div class="label">النوع</div>
+<div class="value">Unix Timestamp</div>
+</div>
+
+<div class="item">
+<div class="label">اليوم</div>
+<div class="value">${days[date.getDay()]}</div>
+</div>
+
+<div class="item">
+<div class="label">التاريخ</div>
+<div class="value">${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}</div>
+</div>
+
+<div class="item">
+<div class="label">الوقت</div>
+<div class="value">${time}</div>
+</div>
+
+<div class="item">
+<div class="label">التاريخ والوقت</div>
+<div class="value">
+${days[date.getDay()]} - ${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()} - ${time}
+</div>
+</div>
+
+`;
+
+}
+
+</script>
+
+</body>
+</html>
